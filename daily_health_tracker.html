@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Health Tracker</title>
+<style>
+:root{--dark:#174d3d;--green:#43a876;--mint:#e7f3ec;--bg:#f5f8f6;--white:#fff;--muted:#718078;--line:#e5eee8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#20352c;font-family:Arial,Helvetica,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{max-width:1200px;margin:auto;min-height:100vh;display:grid;grid-template-columns:245px 1fr}
+.sidebar{background:var(--dark);color:white;padding:26px 16px;display:flex;flex-direction:column;gap:8px}
+.brand{font-size:22px;font-weight:800;padding:8px 10px 28px}
+.nav-btn{border:0;background:transparent;color:#eaf5ee;text-align:left;padding:14px 15px;border-radius:12px;font-weight:600}
+.nav-btn:hover,.nav-btn.active{background:#ffffff20;color:white}
+.main{padding:28px 32px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;gap:12px}
+h1{color:var(--dark);font-size:27px;margin:0}
+.subtitle{color:var(--muted);margin:7px 0 0}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 5px 18px #174d3d0a}
+.card h2{font-size:18px;color:var(--dark);margin:0 0 8px}
+.card p{color:var(--muted);line-height:1.5}
+.wide{grid-column:1/-1}
+.eyebrow{font-size:12px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:1px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d8e5dc;border-radius:10px;background:#fff;color:#20352c;margin:8px 0 12px;outline-color:var(--green)}
+textarea{min-height:125px;resize:vertical}
+label{font-size:13px;font-weight:700;color:#385448}
+.btn{background:var(--dark);color:white;border:0;border-radius:10px;padding:11px 17px;font-weight:700}
+.btn:hover{background:var(--green)}
+.btn.secondary{background:var(--mint);color:var(--dark)}
+.progress{height:12px;background:#e8f0eb;border-radius:99px;overflow:hidden;margin:12px 0}
+.progress span{display:block;height:100%;width:0;background:var(--green);border-radius:99px;transition:width .25s}
+.result{font-size:14px;font-weight:600;color:var(--dark);min-height:20px}
+.stat{font-size:27px;font-weight:800;color:var(--dark);margin:8px 0}
+.tip-banner{background:var(--mint);border:1px solid #d5e9dc;border-radius:16px;padding:18px;color:var(--dark);margin-bottom:18px}
+.time-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.habit{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.habit:last-child{border:0}
+.habit span{font-size:22px}
+.small{font-size:12px;color:var(--muted)}
+.back{margin-bottom:18px}
+.mobile-menu{display:none}
+@media(max-width:760px){
+ .app{display:block}.sidebar{padding:12px;display:grid;grid-template-columns:repeat(2,1fr)}
+ .brand{grid-column:1/-1;padding:8px}.main{padding:20px 14px}.grid{grid-template-columns:1fr}
+ .wide{grid-column:auto}.topbar{align-items:flex-start}h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand">🌿 Daily Health</div>
+  <button class="nav-btn active" data-page="dashboard">📊 Dashboard</button>
+  <button class="nav-btn" data-page="settings">⚙️ Settings</button>
+  <button class="nav-btn" data-page="tips">💡 Daily Health Tips</button>
+  <button class="nav-btn" data-page="feedback">💬 Feedback</button>
+</aside>
+<main class="main">
+  <div class="topbar">
+    <div><h1 id="appTitle">Daily Health Tracker</h1><p class="subtitle" id="appSubtitle">Your daily healthy habits in one place.</p></div>
+    <div class="eyebrow" id="todayLabel"></div>
+  </div>
+
+  <section class="page active" id="dashboard">
+    <div class="tip-banner"><div class="eyebrow">💡 Daily Health Tip</div><strong id="dashboardTip">Drink water regularly during the day.</strong></div>
+    <div class="grid">
+      <div class="card">
+        <h2>👟 Daily Steps</h2><p>Daily goal: 10,000 steps</p>
+        <label for="stepsInput">Your steps today</label><input id="stepsInput" type="number" min="0" step="1" placeholder="e.g. 6500">
+        <button class="btn" id="saveSteps">Save Steps</button>
+        <div class="progress"><span id="stepsBar"></span></div>
+        <div class="result" id="stepsResult">Enter your steps to see your progress.</div>
+        <div class="result" id="stepsRemaining"></div>
+      </div>
+      <div class="card">
+        <h2>💧 Water Intake</h2><p>Daily project goal: 8 cups</p>
+        <label for="waterInput">Cups of water</label><input id="waterInput" type="number" min="0" step="0.5" placeholder="e.g. 4">
+        <button class="btn" id="saveWater">Save Water</button>
+        <div class="progress"><span id="waterBar"></span></div>
+        <div class="result" id="waterResult">Enter your cups to see your progress.</div>
+        <div class="result" id="waterRemaining"></div>
+      </div>
+      <div class="card">
+        <h2>📱 Screen Time</h2><p>Track your daily screen time in hours.</p>
+        <label for="screenInput">Hours today (0–24)</label><input id="screenInput" type="number" min="0" max="24" step="0.25" placeholder="e.g. 4">
+        <button class="btn" id="saveScreen">Save Screen Time</button>
+        <div class="progress"><span id="screenBar"></span></div>
+        <div class="result" id="screenResult">Your screen time will appear here.</div>
+      </div>
+      <div class="card">
+        <h2>🌙 Sleep Tracker</h2><p>Choose your bedtime and wake-up time.</p>
+        <label>Bedtime</label><div class="time-grid">
+          <select id="bedHour" aria-label="Bedtime hour"></select><select id="bedMinute" aria-label="Bedtime minutes"></select><select id="bedPeriod"><option>PM</option><option>AM</option></select>
+        </div>
+        <label>Wake-up Time</label><div class="time-grid">
+          <select id="wakeHour" aria-label="Wake hour"></select><select id="wakeMinute" aria-label="Wake minutes"></select><select id="wakePeriod"><option>AM</option><option>PM</option></select>
+        </div>
+        <button class="btn" id="saveSleep">Calculate Sleep</button>
+        <div class="result" id="sleepResult"></div>
+      </div>
+      <div class="card wide">
+        <h2>🌱 Healthy Challenge</h2>
+        <div class="habit"><span>💧</span><div><strong>Hydration Goal</strong><div class="small">Remember to take regular water breaks.</div></div></div>
+        <div class="habit"><span>🚶</span><div><strong>Daily Movement</strong><div class="small">Take short movement breaks during the day.</div></div></div>
+        <div class="habit"><span>🌙</span><div><strong>Rest Routine</strong><div class="small">Try to follow a regular sleep schedule.</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="settings">
+    <button class="btn secondary back" data-home>← Main Menu</button>
+    <div class="grid">
+      <div class="card">
+        <h2>🌐 Language Settings</h2><p>Choose your preferred language.</p>
+        <label for="languageSelect">Language</label><select id="languageSelect"><option value="en">English</option><option value="ar">العربية</option></select>
+      </div>
+      <div class="card">
+        <h2>🔔 Notification Settings</h2><p>Enable reminders for your saved sleep schedule.</p>
+        <button class="btn" id="enableNotifications">Enable Notifications</button>
+        <p class="small" id="notificationStatus">Keep the webpage open for scheduled reminders.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="tips">
+    <button class="btn secondary back" data-home>← Main Menu</button>
+    <div class="card">
+      <div class="eyebrow">Today's Tip</div><h2 id="tipTitle">💡 Daily Health Tips</h2>
+      <p class="stat" id="tipText" style="font-size:20px;font-weight:600">Drink water regularly during the day.</p>
+      <button class="btn" id="anotherTip">Show Another Tip</button>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h2>More Healthy Habits</h2>
+      <div class="habit"><span>💧</span><div>Drink water regularly during the day.</div></div>
+      <div class="habit"><span>🚶</span><div>Take breaks to move your body.</div></div>
+      <div class="habit"><span>🌙</span><div>Try to follow a regular sleep schedule.</div></div>
+      <div class="habit"><span>📱</span><div>Take breaks from screens.</div></div>
+    </div>
+  </section>
+
+  <section class="page" id="feedback">
+    <button class="btn secondary back" data-home>← Main Menu</button>
+    <div class="card">
+      <h2>💬 Feedback</h2><p>We would love to hear your ideas and suggestions.</p>
+      <label for="feedbackName">Your Name (Optional)</label><input id="feedbackName" placeholder="Your name">
+      <label for="feedbackText">Your Feedback</label><textarea id="feedbackText" placeholder="Write your ideas and suggestions..."></textarea>
+      <button class="btn" id="submitFeedback">Submit Feedback</button>
+      <div class="result" id="feedbackResult"></div>
+      <p class="small">This demo shows a confirmation on the page. It does not send feedback to a server.</p>
+    </div>
+  </section>
+</main>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const pages = document.querySelectorAll('.page');
+const navButtons = document.querySelectorAll('.nav-btn');
+const tips = [
+  "Drink water regularly during the day.",
+  "Take short breaks from screens.",
+  "Try to follow a regular sleep schedule.",
+  "Take short movement breaks during the day.",
+  "Remember to eat balanced meals.",
+  "Spend some time outdoors."
+];
+let tipIndex = 0, savedBed = null, savedWake = null, notificationTimers = [];
+
+function showPage(id){
+  pages.forEach(p=>p.classList.toggle('active',p.id===id));
+  navButtons.forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+}
+navButtons.forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',()=>showPage('dashboard')));
+$('todayLabel').textContent = new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+
+function fillTimeSelects(){
+  ['bedHour','wakeHour'].forEach(id=>{
+    for(let i=1;i<=12;i++) $(id).add(new Option(i,i));
+  });
+  ['bedMinute','wakeMinute'].forEach(id=>{
+    for(let i=0;i<60;i++){let v=String(i).padStart(2,'0');$(id).add(new Option(v,v));}
+  });
+  $('bedHour').value='10';$('bedMinute').value='00';$('bedPeriod').value='PM';
+  $('wakeHour').value='7';$('wakeMinute').value='00';$('wakePeriod').value='AM';
+}
+fillTimeSelects();
+
+function setProgress(barId, percent){$(barId).style.width=Math.min(percent,100)+'%';}
+$('saveSteps').addEventListener('click',()=>{
+  const raw=$('stepsInput').value, value=Number(raw);
+  if(raw===''||!Number.isInteger(value)||value<0){alert('Please enter a valid whole number of steps.');return;}
+  const goal=10000, remaining=Math.max(goal-value,0);
+  setProgress('stepsBar',value/goal*100);
+  $('stepsResult').textContent=value.toLocaleString()+' steps — '+Math.round(Math.min(value/goal*100,100))+'%';
+  $('stepsRemaining').textContent=remaining?`You need ${remaining.toLocaleString()} more steps to reach your goal!`:'🎉 Congratulations! You reached your daily goal!';
+});
+$('saveWater').addEventListener('click',()=>{
+  const raw=$('waterInput').value, value=Number(raw);
+  if(raw===''||!Number.isFinite(value)||value<0){alert('Please enter a valid number of cups.');return;}
+  const goal=8, remaining=Math.max(goal-value,0);
+  setProgress('waterBar',value/goal*100);
+  $('waterResult').textContent=value+' cups — '+Math.round(Math.min(value/goal*100,100))+'%';
+  $('waterRemaining').textContent=remaining?`You need ${remaining} more cups to reach your project goal.`:'🎉 Congratulations! You reached your project goal!';
+});
+$('saveScreen').addEventListener('click',()=>{
+  const raw=$('screenInput').value, value=Number(raw);
+  if(raw===''||!Number.isFinite(value)||value<0||value>24){alert('Enter a number between 0 and 24.');return;}
+  setProgress('screenBar',value/24*100);
+  $('screenResult').textContent=`Your screen time: ${value} hours. Remember to take regular breaks.`;
+});
+function toMinutes(h,m,p){
+  h=Number(h);m=Number(m);
+  if(p==='PM'&&h!==12)h+=12;
+  if(p==='AM'&&h===12)h=0;
+  return h*60+m;
+}
+function selectedTime(prefix){
+  return toMinutes($(prefix+'Hour').value,$(prefix+'Minute').value,$(prefix+'Period').value);
+}
+function timeLabel(prefix){
+  return `${$(prefix+'Hour').value}:${$(prefix+'Minute').value} ${$(prefix+'Period').value}`;
+}
+$('saveSleep').addEventListener('click',()=>{
+  const bed=selectedTime('bed'), wake=selectedTime('wake');
+  const duration=(wake-bed+1440)%1440;
+  if(duration===0){alert('Bedtime and wake-up time cannot be the same.');return;}
+  savedBed=bed;savedWake=wake;
+  $('sleepResult').textContent=`Sleep duration: ${Math.floor(duration/60)} hours and ${duration%60} minutes.`;
+});
+function clearReminderTimers(){notificationTimers.forEach(clearTimeout);notificationTimers=[];}
+function scheduleReminder(minutes,label){
+  const now=new Date(), target=new Date();
+  target.setHours(Math.floor(minutes/60),minutes%60,0,0);
+  if(target<=now)target.setDate(target.getDate()+1);
+  const timer=setTimeout(()=>{
+    alert(label);
+    scheduleReminder(minutes,label);
+  },target-now);
+  notificationTimers.push(timer);
+}
+$('enableNotifications').addEventListener('click',()=>{
+  if(savedBed===null||savedWake===null){alert('Please save your sleep schedule first.');return;}
+  clearReminderTimers();
+  scheduleReminder(savedBed,'It is your scheduled bedtime!');
+  scheduleReminder(savedWake,'It is your scheduled wake-up time!');
+  $('notificationStatus').textContent='Reminders enabled while this page remains open. Keep this tab open.';
+  if('Notification' in window && Notification.permission==='default'){
+    Notification.requestPermission().then(permission=>{
+      if(permission==='granted')$('notificationStatus').textContent='Browser notifications enabled. Keep this page open for reminders.';
+    });
+  }
+});
+$('anotherTip').addEventListener('click',()=>{
+  tipIndex=(tipIndex+1)%tips.length;
+  $('tipText').textContent=tips[tipIndex];
+  $('dashboardTip').textContent=tips[tipIndex];
+});
+$('submitFeedback').addEventListener('click',()=>{
+  const feedback=$('feedbackText').value.trim();
+  if(!feedback){$('feedbackResult').textContent='Please write your feedback first.';return;}
+  $('feedbackResult').textContent='Thank you for your feedback'+($('feedbackName').value.trim()?', '+$('feedbackName').value.trim():'')+'!';
+  $('feedbackText').value='';
+});
+$('languageSelect').addEventListener('change',e=>{
+  const arabic=e.target.value==='ar';
+  document.documentElement.lang=arabic?'ar':'en';
+  document.documentElement.dir=arabic?'rtl':'ltr';
+  // The controls and labels remain in English in this starter bilingual setting.
+  $('appTitle').textContent=arabic?'متتبع الصحة اليومي':'Daily Health Tracker';
+  $('appSubtitle').textContent=arabic?'عاداتك الصحية اليومية في مكان واحد.':'Your daily healthy habits in one place.';
+});
+</script>
+</body>
+</html>
